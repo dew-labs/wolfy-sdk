@@ -111,10 +111,12 @@ export function getWolfyContractAddress(chainId: StarknetChainId, contract: Wolf
   return WOLFY_CONTRACT_ADDRESSES[chainId][contract]
 }
 
+// `NoInfer`: `T` is inferred from `contractName` only. Inferring it from `abi` too makes TypeScript structurally compare
+// the ABI against every contract ABI, which is very slow to typecheck in consumers.
 export function createWolfyContract<T extends WolfyContract>(
   chainId: StarknetChainId,
   contractName: T,
-  abi: WolfyContractAbi<T>,
+  abi: NoInfer<WolfyContractAbi<T>>,
   connectTo?: AccountInterface,
 ): TypedContractV2<WolfyContractAbi<T>> {
   const provider = getProvider(ProviderType.HTTP, chainId)

@@ -6,7 +6,7 @@ import {
 } from 'starknet'
 import {describe, expectTypeOf, it} from 'vitest'
 
-import {MulticallABI} from './abis'
+import {DataStoreABI, MulticallABI} from './abis'
 import {StarknetChainId} from './chains'
 import {
   createTokenContract,
@@ -73,6 +73,15 @@ describe('wolfy Contracts Types', () => {
     expectTypeOf(contractWithAccount).toExtend<
       TypedContractV2<WolfyContractAbi<typeof WolfyContract.Multicall>>
     >()
+
+    // `T` comes from the contract name only, so the result is the same as with an explicit type argument
+    expectTypeOf(
+      createWolfyContract(StarknetChainId.SN_MAIN, WolfyContract.DataStore, DataStoreABI),
+    ).toEqualTypeOf<TypedContractV2<WolfyContractAbi<typeof WolfyContract.DataStore>>>()
+
+    // ABI must match the contract name
+    // @ts-expect-error -- ABI of another contract
+    createWolfyContract(StarknetChainId.SN_MAIN, WolfyContract.DataStore, MulticallABI)
   })
 
   it('createTokenContract types', () => {
